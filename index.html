@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostgreSQL Lab - Pro GUI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="pma-sidebar" aria-label="Navegador do banco de dados">
+      <section class="pma-brand">
+        <span class="brand-icon">PG</span>
+        <div>
+          <h1>PostgreSQL Lab</h1>
+          <p>Local Instance</p>
+        </div>
+      </section>
+
+      <section class="pma-tree-panel">
+        <div class="section-header">
+          <span>Database Navigator</span>
+          <button id="refreshTreeBtn" class="btn-ghost" style="padding: 2px 6px;" title="Atualizar árvore" type="button">↻</button>
+        </div>
+        <div id="databaseTree" class="database-tree"></div>
+      </section>
+
+      <div style="flex:1"></div>
+
+      <section class="pma-tools">
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button id="exportDbBtn" class="btn-secondary" type="button">Exportar JSON</button>
+          <button id="importDbBtn" class="btn-ghost" type="button">Importar JSON</button>
+          <input id="importDbInput" type="file" accept="application/json,.json" hidden />
+        </div>
+      </section>
+    </aside>
+
+    <section id="workspaceShell" class="workspace-shell">
+      <header class="topbar">
+        <nav class="tabs" aria-label="Abas principais">
+          <button class="tab-btn active" type="button" data-tab="playground">SQL Playground</button>
+          <button class="tab-btn" type="button" data-tab="challenges">Desafios</button>
+        </nav>
+      </header>
+
+      <section class="workspace">
+        
+        <section id="playgroundView" class="tab-view active">
+          <div class="two-column" style="grid-template-columns: 200px minmax(0, 1fr);">
+            <aside class="panel-card">
+              <div class="panel-header"><h3>Preparações</h3></div>
+              <div id="preparationList" class="side-list quick-list"></div>
+            </aside>
+
+            <section style="display: flex; flex-direction: column; gap: 12px; min-height: 0;">
+              <section class="editor-card">
+                <div class="editor-bar"><span>SQL Editor</span></div>
+                <textarea id="playgroundEditor" spellcheck="false">SELECT * FROM clientes;</textarea>
+                <div class="actions">
+                  <button id="playgroundRunBtn" class="btn-primary" type="button">▶ Executar</button>
+                  <button id="playgroundClearBtn" class="btn-secondary" type="button">Limpar</button>
+                  <button id="playgroundResetBtn" class="btn-ghost" type="button">Resetar Banco</button>
+                </div>
+              </section>
+
+              <section id="playgroundFeedback" class="feedback">Aguardando execução...</section>
+              
+              <section class="panel-card" style="flex: 1;">
+                <div class="panel-header">
+                  <h3>Result Grid (Query Atual)</h3>
+                  <span id="playgroundRowCount" style="font-size:12px; color:var(--text-muted);">0 linhas</span>
+                </div>
+                <div id="playgroundResultTable" class="table-wrap"></div>
+              </section>
+            </section>
+          </div>
+        </section>
+
+        <section id="lessonsView" class="tab-view">
+          <section class="hero-card">
+            <div>
+              <h2 id="lessonTitle"></h2>
+              <p id="lessonDescription"></p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Progresso</span>
+              <strong id="lessonScore" style="display: block; font-size: 20px; color: var(--accent-main);">0/0</strong>
+            </div>
+          </section>
+
+          <div class="two-column" style="grid-template-columns: 200px minmax(0, 1fr);">
+            <aside class="panel-card">
+              <div class="panel-header"><h3>Trilha</h3></div>
+              <div id="lessonList" class="side-list"></div>
+            </aside>
+            <section style="display: flex; flex-direction: column; gap: 12px;">
+              <section class="panel-card">
+                <div style="padding: 12px;">
+                  <p id="lessonContent" style="margin-top: 0; line-height: 1.5;"></p>
+                  <div class="callout">
+                    <strong>Objetivo</strong>
+                    <p id="lessonChallenge" style="margin: 0;"></p>
+                  </div>
+                </div>
+              </section>
+              <section class="editor-card" style="min-height: 120px;">
+                <div class="editor-bar"><span>Console Editor</span></div>
+                <textarea id="sqlEditor" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="runBtn" class="btn-primary" type="button">▶ Executar</button>
+                  <button id="hintBtn" class="btn-secondary" type="button">Ver Dica</button>
+                </div>
+              </section>
+              <section id="lessonFeedback" class="feedback">Digite uma consulta e execute.</section>
+              <section class="panel-card" style="flex:1;">
+                <div class="panel-header"><h3>Resultados</h3><span id="lessonRowCount"></span></div>
+                <div id="lessonResultTable" class="table-wrap"></div>
+              </section>
+            </section>
+          </div>
+        </section>
+
+        <section id="challengesView" class="tab-view">
+          <section class="hero-card">
+            <div>
+              <h2 id="challengeTitle"></h2>
+              <p id="challengeDescription"></p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Desafios</span>
+              <strong id="challengeScore" style="display: block; font-size: 20px; color: var(--accent-main);">0/0</strong>
+            </div>
+          </section>
+          <div class="two-column" style="grid-template-columns: 200px minmax(0, 1fr);">
+            <aside class="panel-card">
+              <div class="panel-header"><h3>Provas</h3></div>
+              <div id="challengeList" class="side-list"></div>
+            </aside>
+            <section style="display: flex; flex-direction: column; gap: 12px;">
+              <section class="panel-card">
+                <div class="panel-header"><h3 id="challengeDifficulty"></h3></div>
+                <div style="padding: 12px;">
+                  <p id="challengePrompt" style="margin-top:0; line-height:1.5;"></p>
+                  <div class="callout"><strong>Meta</strong><p id="challengeGoal" style="margin:0;"></p></div>
+                </div>
+              </section>
+              <section class="editor-card" style="min-height: 120px;">
+                <textarea id="challengeEditor" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="challengeRunBtn" class="btn-primary" type="button">▶ Validar Solução</button>
+                  <button id="challengeHintBtn" class="btn-secondary" type="button">Dica</button>
+                  <button id="challengeNextBtn" class="btn-ghost" type="button">Próximo ⏭</button>
+                </div>
+              </section>
+              <section id="challengeFeedback" class="feedback">Aguardando execução...</section>
+              <section class="panel-card" style="flex:1;">
+                <div class="panel-header"><h3>Resultados</h3><span id="challengeRowCount"></span></div>
+                <div id="challengeResultTable" class="table-wrap"></div>
+              </section>
+            </section>
+          </div>
+        </section>
+
+      </section>
+
+      <footer class="live-data-panel">
+        <div class="live-panel-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button id="toggleLivePanelBtn" class="toggle-panel-btn" title="Ocultar/Mostrar painel">▼</button>
+            <h3>Conteúdo do Banco (Live State Inspector)</h3>
+          </div>
+          <div class="live-tabs" id="liveTableTabs"></div>
+        </div>
+        <div id="liveTableResult" class="table-wrap"></div>
+      </footer>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
